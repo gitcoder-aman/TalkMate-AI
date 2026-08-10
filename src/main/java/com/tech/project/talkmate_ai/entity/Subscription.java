@@ -2,7 +2,6 @@ package com.tech.project.talkmate_ai.entity;
 
 import ch.qos.logback.core.status.InfoStatus;
 import com.tech.project.talkmate_ai.enums.SubscriptionStatus;
-import jakarta.persistence.ManyToOne;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;

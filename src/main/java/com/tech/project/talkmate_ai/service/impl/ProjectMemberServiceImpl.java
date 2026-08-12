@@ -26,7 +26,7 @@ public class ProjectMemberServiceImpl implements ProjectMemberService {
     }
 
     @Override
-    public Void deleteProjectMember(Long projectId, Long memberId, Long userId) {
+    public MemberResponse deleteProjectMember(Long projectId, Long memberId, Long userId) {
         return null;
     }
 }

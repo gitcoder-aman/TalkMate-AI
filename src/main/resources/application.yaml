@@ -3,14 +3,14 @@ spring:
     name: talkmate-ai
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/talkmate_ai
+    url: jdbc:postgresql://localhost:5433/talkmate_ai
     username: postgres
     password: 3092
     driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
-      ddl-auto: update   # create | create-drop | update | validate
+      ddl-auto: update  # create | create-drop | update | validate
     show-sql: true
     properties:
       hibernate:

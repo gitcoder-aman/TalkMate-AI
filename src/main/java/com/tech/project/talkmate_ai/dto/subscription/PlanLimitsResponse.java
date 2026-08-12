@@ -2,8 +2,8 @@ package com.tech.project.talkmate_ai.dto.subscription;
 
 public record PlanLimitsResponse(
         String planName,
-        int maxTokenPerDay,
-        int maxProject,
+        Integer maxTokenPerDay,
+        Integer maxProject,
         boolean unlimitedAi
 ) {
 }

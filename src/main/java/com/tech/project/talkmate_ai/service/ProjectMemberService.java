@@ -13,5 +13,5 @@ public interface ProjectMemberService {
 
     MemberResponse updateMemberRole(Long projectId, Long memberId, UpdateMemberRoleRequest updateMemberRoleRequest, Long userId);
 
-    Void deleteProjectMember(Long projectId, Long memberId, Long userId);
+    MemberResponse deleteProjectMember(Long projectId, Long memberId, Long userId);
 }

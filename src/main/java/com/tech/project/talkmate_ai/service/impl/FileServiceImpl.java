@@ -3,11 +3,13 @@ package com.tech.project.talkmate_ai.service.impl;
 import com.tech.project.talkmate_ai.dto.project.FileContentResponse;
 import com.tech.project.talkmate_ai.dto.project.FileNode;
 import com.tech.project.talkmate_ai.service.FileService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@Slf4j
 public class FileServiceImpl implements FileService {
     @Override
     public List<FileNode> getFileTree(Long projectId, Long userId) {

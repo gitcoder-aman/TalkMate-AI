@@ -5,10 +5,9 @@ import com.tech.project.talkmate_ai.enums.ProjectRole;
 import java.time.Instant;
 
 public record MemberResponse(
-        Long id,
+        Long userId,
         String email,
         String name,
-        String avatarUrl,
         ProjectRole projectRole,
         Instant invitedAt
 ) {

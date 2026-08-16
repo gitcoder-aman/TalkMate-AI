@@ -23,7 +23,7 @@ public class ProjectMemberController {
         Long userId = 1L;
         return ResponseEntity.ok(projectMemberService.getProjectMembers(projectId,userId));
     }
-    @PostMapping
+    @PostMapping()
     public ResponseEntity<MemberResponse>inviteMember(@PathVariable Long projectId,@RequestBody InviteMemberRequest inviteMemberRequest){
         Long userId = 1L;
         return ResponseEntity.status(HttpStatus.CREATED).body(projectMemberService.inviteMember(projectId,inviteMemberRequest,userId));
@@ -34,8 +34,9 @@ public class ProjectMemberController {
         return ResponseEntity.ok(projectMemberService.updateMemberRole(projectId,memberId,updateMemberRoleRequest,userId));
     }
     @DeleteMapping("/{memberId}")
-    public ResponseEntity<MemberResponse>deleteMember(@PathVariable Long projectId,@PathVariable Long memberId){
+    public ResponseEntity<Void>removeProjectMember(@PathVariable Long projectId,@PathVariable Long memberId){
         Long userId = 1L;
-        return ResponseEntity.ok(projectMemberService.deleteProjectMember(projectId,memberId,userId));
+        projectMemberService.removeProjectMember(projectId,memberId,userId);
+        return ResponseEntity.noContent().build();
     }
 }

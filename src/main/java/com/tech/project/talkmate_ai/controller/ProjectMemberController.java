@@ -4,6 +4,7 @@ import com.tech.project.talkmate_ai.dto.member.InviteMemberRequest;
 import com.tech.project.talkmate_ai.dto.member.MemberResponse;
 import com.tech.project.talkmate_ai.dto.member.UpdateMemberRoleRequest;
 import com.tech.project.talkmate_ai.service.ProjectMemberService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,12 +25,12 @@ public class ProjectMemberController {
         return ResponseEntity.ok(projectMemberService.getProjectMembers(projectId,userId));
     }
     @PostMapping()
-    public ResponseEntity<MemberResponse>inviteMember(@PathVariable Long projectId,@RequestBody InviteMemberRequest inviteMemberRequest){
+    public ResponseEntity<MemberResponse>inviteMember(@PathVariable Long projectId,@RequestBody @Valid InviteMemberRequest inviteMemberRequest){
         Long userId = 1L;
         return ResponseEntity.status(HttpStatus.CREATED).body(projectMemberService.inviteMember(projectId,inviteMemberRequest,userId));
     }
     @PatchMapping("/{memberId}")
-    public ResponseEntity<MemberResponse>updateMemberRole(@PathVariable Long projectId,@PathVariable Long memberId,@RequestBody UpdateMemberRoleRequest updateMemberRoleRequest){
+    public ResponseEntity<MemberResponse>updateMemberRole(@PathVariable Long projectId,@PathVariable Long memberId,@RequestBody @Valid UpdateMemberRoleRequest updateMemberRoleRequest){
         Long userId = 1L;
         return ResponseEntity.ok(projectMemberService.updateMemberRole(projectId,memberId,updateMemberRoleRequest,userId));
     }

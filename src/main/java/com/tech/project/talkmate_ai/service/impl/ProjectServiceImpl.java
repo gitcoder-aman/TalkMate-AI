@@ -5,6 +5,7 @@ import com.tech.project.talkmate_ai.dto.project.ProjectResponse;
 import com.tech.project.talkmate_ai.dto.project.ProjectSummaryResponse;
 import com.tech.project.talkmate_ai.entity.Project;
 import com.tech.project.talkmate_ai.entity.User;
+import com.tech.project.talkmate_ai.error.ResourceNotFoundException;
 import com.tech.project.talkmate_ai.mapper.ProjectMapper;
 import com.tech.project.talkmate_ai.repository.ProjectRepository;
 import com.tech.project.talkmate_ai.repository.UserRepository;
@@ -78,6 +79,6 @@ public class ProjectServiceImpl implements ProjectService {
         projectRepository.save(project);
     }
     public Project getAccessibleProjectById(Long projectId,Long userId){
-        return projectRepository.findAccessibleProjectById(projectId,userId).orElseThrow();
+        return projectRepository.findAccessibleProjectById(projectId,userId).orElseThrow(()->new ResourceNotFoundException("Project",projectId.toString()));
     }
 }

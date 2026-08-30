@@ -34,13 +34,11 @@ public class User {
     @Id
     Long id;
 
-    String email;
+    String username;
 
-    String passwordHash;
+    String password;
 
     String name;
-
-    String avatarUrl;
 
     @CreationTimestamp
     Instant createdAt;

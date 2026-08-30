@@ -1,5 +1,6 @@
 package com.tech.project.talkmate_ai.error;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import org.springframework.http.HttpStatus;
 
 import java.time.Instant;
@@ -9,7 +10,7 @@ public record ApiError(
         HttpStatus httpStatus,
         String message,
         Instant timestamp,
-        List<ApiFieldError> errors
+        @JsonInclude(JsonInclude.Include.NON_NULL) List<ApiFieldError> errors
 ) {
     public ApiError(HttpStatus httpStatus,String message){
         this(httpStatus,message,Instant.now(),null);

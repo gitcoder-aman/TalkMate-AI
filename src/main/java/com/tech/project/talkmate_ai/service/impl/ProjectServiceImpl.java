@@ -4,9 +4,13 @@ import com.tech.project.talkmate_ai.dto.project.ProjectRequest;
 import com.tech.project.talkmate_ai.dto.project.ProjectResponse;
 import com.tech.project.talkmate_ai.dto.project.ProjectSummaryResponse;
 import com.tech.project.talkmate_ai.entity.Project;
+import com.tech.project.talkmate_ai.entity.ProjectMember;
+import com.tech.project.talkmate_ai.entity.ProjectMemberId;
 import com.tech.project.talkmate_ai.entity.User;
+import com.tech.project.talkmate_ai.enums.ProjectRole;
 import com.tech.project.talkmate_ai.error.ResourceNotFoundException;
 import com.tech.project.talkmate_ai.mapper.ProjectMapper;
+import com.tech.project.talkmate_ai.repository.ProjectMemberRepository;
 import com.tech.project.talkmate_ai.repository.ProjectRepository;
 import com.tech.project.talkmate_ai.repository.UserRepository;
 import com.tech.project.talkmate_ai.service.ProjectService;
@@ -31,6 +35,7 @@ public class ProjectServiceImpl implements ProjectService {
     ProjectRepository projectRepository;
     UserRepository userRepository;
     ProjectMapper projectMapper;
+    private final ProjectMemberRepository projectMemberRepository;
 
     @Override
     public List<ProjectSummaryResponse> getUserProjects(Long userId) {
@@ -42,28 +47,37 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public ProjectResponse getUserProjectById(Long id, Long userId) {
-        Project project = getAccessibleProjectById(id,userId);
+        Project project = getAccessibleProjectById(id, userId);
         return projectMapper.toProjectResponse(project);
     }
 
     @Override
     public ProjectResponse createProject(ProjectRequest projectRequest, Long userId) {
-        User owner = userRepository.findById(userId).orElseThrow();
+        User owner = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User", userId.toString()));
         Project project = Project.builder()
                 .name(projectRequest.name())
-                .owner(owner)
                 .isPublic(false)
                 .build();
         project = projectRepository.save(project);
+
+        ProjectMemberId projectMemberId = new ProjectMemberId(project.getId(), owner.getId());
+        ProjectMember projectMember = ProjectMember.builder()
+                .id(projectMemberId)
+                .projectRole(ProjectRole.OWNER)
+                .user(owner)
+                .acceptedAt(Instant.now())
+                .invitedAt(Instant.now())
+                .project(project)
+                .build();
+
+        projectMemberRepository.save(projectMember);
+
         return projectMapper.toProjectResponse(project);
     }
 
     @Override
     public ProjectResponse updateProject(Long id, ProjectRequest projectRequest, Long userId) {
-        Project project = getAccessibleProjectById(id,userId);
-        if(!project.getOwner().getId().equals(userId)){
-            throw new RuntimeException("You are not allowed to update the name");
-        }
+        Project project = getAccessibleProjectById(id, userId);
         project.setName(projectRequest.name());
         project = projectRepository.save(project);
         return projectMapper.toProjectResponse(project);
@@ -71,14 +85,12 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public void softDelete(Long id, Long userId) {
-        Project project = getAccessibleProjectById(id,userId);
-        if(!project.getOwner().getId().equals(userId)){
-            throw new RuntimeException("You are not allowed to delete");
-        }
+        Project project = getAccessibleProjectById(id, userId);
         project.setDeletedAt(Instant.now());
         projectRepository.save(project);
     }
-    public Project getAccessibleProjectById(Long projectId,Long userId){
-        return projectRepository.findAccessibleProjectById(projectId,userId).orElseThrow(()->new ResourceNotFoundException("Project",projectId.toString()));
+
+    public Project getAccessibleProjectById(Long projectId, Long userId) {
+        return projectRepository.findAccessibleProjectById(projectId, userId).orElseThrow(() -> new ResourceNotFoundException("Project", projectId.toString()));
     }
 }

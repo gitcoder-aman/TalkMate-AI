@@ -13,6 +13,7 @@ import com.tech.project.talkmate_ai.mapper.ProjectMapper;
 import com.tech.project.talkmate_ai.repository.ProjectMemberRepository;
 import com.tech.project.talkmate_ai.repository.ProjectRepository;
 import com.tech.project.talkmate_ai.repository.UserRepository;
+import com.tech.project.talkmate_ai.security.AuthUtil;
 import com.tech.project.talkmate_ai.service.ProjectService;
 
 import jakarta.transaction.Transactional;
@@ -35,10 +36,12 @@ public class ProjectServiceImpl implements ProjectService {
     ProjectRepository projectRepository;
     UserRepository userRepository;
     ProjectMapper projectMapper;
-    private final ProjectMemberRepository projectMemberRepository;
+    ProjectMemberRepository projectMemberRepository;
+    AuthUtil authUtil;
 
     @Override
-    public List<ProjectSummaryResponse> getUserProjects(Long userId) {
+    public List<ProjectSummaryResponse> getUserProjects() {
+        Long userId = authUtil.getCurrentUserId();
         return projectRepository.findAllAccessibleByUser(userId)
                 .stream()
                 .map(projectMapper::toProjectSummaryResponse)
@@ -46,14 +49,17 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public ProjectResponse getUserProjectById(Long id, Long userId) {
+    public ProjectResponse getUserProjectById(Long id) {
+        Long userId = authUtil.getCurrentUserId();
         Project project = getAccessibleProjectById(id, userId);
         return projectMapper.toProjectResponse(project);
     }
 
     @Override
-    public ProjectResponse createProject(ProjectRequest projectRequest, Long userId) {
-        User owner = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User", userId.toString()));
+    public ProjectResponse createProject(ProjectRequest projectRequest) {
+        Long userId = authUtil.getCurrentUserId();
+//        User owner = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User", userId.toString()));
+        User owner = userRepository.getReferenceById(userId);  //User proxy/reference
         Project project = Project.builder()
                 .name(projectRequest.name())
                 .isPublic(false)
@@ -76,7 +82,8 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public ProjectResponse updateProject(Long id, ProjectRequest projectRequest, Long userId) {
+    public ProjectResponse updateProject(Long id, ProjectRequest projectRequest) {
+        Long userId = authUtil.getCurrentUserId();
         Project project = getAccessibleProjectById(id, userId);
         project.setName(projectRequest.name());
         project = projectRepository.save(project);
@@ -84,8 +91,9 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public void softDelete(Long id, Long userId) {
-        Project project = getAccessibleProjectById(id, userId);
+    public void softDelete(Long id) {
+        Long userId = authUtil.getCurrentUserId();
+        Project project = getAccessibleProjectById(id,userId);
         project.setDeletedAt(Instant.now());
         projectRepository.save(project);
     }

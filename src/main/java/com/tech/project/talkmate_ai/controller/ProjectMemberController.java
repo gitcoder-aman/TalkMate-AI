@@ -21,23 +21,19 @@ public class ProjectMemberController {
 
     @GetMapping
     public ResponseEntity<List<MemberResponse>>getProjectMembers(@PathVariable Long projectId){
-        Long userId = 1L;
-        return ResponseEntity.ok(projectMemberService.getProjectMembers(projectId,userId));
+        return ResponseEntity.ok(projectMemberService.getProjectMembers(projectId));
     }
     @PostMapping()
     public ResponseEntity<MemberResponse>inviteMember(@PathVariable Long projectId,@RequestBody @Valid InviteMemberRequest inviteMemberRequest){
-        Long userId = 1L;
-        return ResponseEntity.status(HttpStatus.CREATED).body(projectMemberService.inviteMember(projectId,inviteMemberRequest,userId));
+        return ResponseEntity.status(HttpStatus.CREATED).body(projectMemberService.inviteMember(projectId,inviteMemberRequest));
     }
     @PatchMapping("/{memberId}")
     public ResponseEntity<MemberResponse>updateMemberRole(@PathVariable Long projectId,@PathVariable Long memberId,@RequestBody @Valid UpdateMemberRoleRequest updateMemberRoleRequest){
-        Long userId = 1L;
-        return ResponseEntity.ok(projectMemberService.updateMemberRole(projectId,memberId,updateMemberRoleRequest,userId));
+        return ResponseEntity.ok(projectMemberService.updateMemberRole(projectId,memberId,updateMemberRoleRequest));
     }
     @DeleteMapping("/{memberId}")
     public ResponseEntity<Void>removeProjectMember(@PathVariable Long projectId,@PathVariable Long memberId){
-        Long userId = 1L;
-        projectMemberService.removeProjectMember(projectId,memberId,userId);
+        projectMemberService.removeProjectMember(projectId,memberId);
         return ResponseEntity.noContent().build();
     }
 }

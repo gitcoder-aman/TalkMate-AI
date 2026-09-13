@@ -48,7 +48,7 @@ public class AuthUtil {
 
     public Long getCurrentUserId(){
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if(authentication == null || !(authentication.getPrincipal() instanceof JwtUserPrinciple)){
+        if(authentication == null || !(authentication.getPrincipal() instanceof JwtUserPrinciple userPrinciple)){
             throw new AuthenticationCredentialsNotFoundException("No JWT Found");
         }
         return userPrinciple.userId();

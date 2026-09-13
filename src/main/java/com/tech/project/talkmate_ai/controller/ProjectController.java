@@ -19,7 +19,6 @@ import java.util.List;
 public class ProjectController {
 
     private final ProjectService projectService;
-    private final AuthUtil authUtil;
 
     @GetMapping
     public ResponseEntity<List<ProjectSummaryResponse>>getMyProject(){
@@ -28,28 +27,22 @@ public class ProjectController {
 
     @GetMapping({"/{id}"})
     public ResponseEntity<ProjectResponse>getProjectById(@PathVariable Long id){
-        Long userId = 1L;
         return ResponseEntity.ok(projectService.getUserProjectById(id));
     }
 
     @PostMapping
     public ResponseEntity<ProjectResponse> createProject(@RequestBody @Valid ProjectRequest projectRequest){
-        Long userId = 1L;
         return ResponseEntity.status(HttpStatus.CREATED).body(projectService.createProject(projectRequest));
     }
 
     @PatchMapping("/{id}")
     public ResponseEntity<ProjectResponse>updateProject(@PathVariable Long id,@RequestBody @Valid ProjectRequest projectRequest){
-        Long userId = 1L;
         return ResponseEntity.ok(projectService.updateProject(id,projectRequest));
     }
     @DeleteMapping("/{id}")
     public ResponseEntity<Void>deleteProject(@PathVariable Long id){
-        Long userId = 1L;
         projectService.softDelete(id);
         return ResponseEntity.noContent().build();
     }
-
-
 
 }

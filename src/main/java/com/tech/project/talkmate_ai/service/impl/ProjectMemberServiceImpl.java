@@ -17,6 +17,7 @@ import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -34,6 +35,7 @@ public class ProjectMemberServiceImpl implements ProjectMemberService {
     UserRepository userRepository;
     AuthUtil authUtil;
 
+    @PreAuthorize("@security.canViewMembers(#projectId)")
     @Override
     public List<MemberResponse> getProjectMembers(Long projectId) {
         Long userId = authUtil.getCurrentUserId();
@@ -44,6 +46,7 @@ public class ProjectMemberServiceImpl implements ProjectMemberService {
                 .toList();
     }
 
+    @PreAuthorize("@security.canManageMembers(#projectId)")
     @Override
     public MemberResponse inviteMember(Long projectId, InviteMemberRequest inviteMemberRequest) {
         Long userId = authUtil.getCurrentUserId();
@@ -69,6 +72,7 @@ public class ProjectMemberServiceImpl implements ProjectMemberService {
         return projectMemberMapper.toProjectMemberResponseFromMember(save);
     }
 
+    @PreAuthorize("@security.canManageMembers(#projectId)")
     @Override
     public MemberResponse updateMemberRole(Long projectId, Long memberId, UpdateMemberRoleRequest updateMemberRoleRequest) {
         Long userId = authUtil.getCurrentUserId();
@@ -81,6 +85,7 @@ public class ProjectMemberServiceImpl implements ProjectMemberService {
         return projectMemberMapper.toProjectMemberResponseFromMember(projectMember);
     }
 
+    @PreAuthorize("@security.canManageMembers(#projectId)")
     @Override
     public void removeProjectMember(Long projectId, Long memberId) {
         Long userId = authUtil.getCurrentUserId();

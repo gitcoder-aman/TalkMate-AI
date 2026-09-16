@@ -83,20 +83,20 @@ public class ProjectServiceImpl implements ProjectService {
         return projectMapper.toProjectResponse(project);
     }
 
-    @PreAuthorize("@security.canEditProject(#id)")   // Spring Expression Language(SpEL)
+    @PreAuthorize("@security.canEditProject(#projectId)")   // Spring Expression Language(SpEL)
     @Override
-    public ProjectResponse updateProject(Long id, ProjectRequest projectRequest) {
+    public ProjectResponse updateProject(Long projectId, ProjectRequest projectRequest) {
         Long userId = authUtil.getCurrentUserId();
-        Project project = getAccessibleProjectById(id, userId);
+        Project project = getAccessibleProjectById(projectId, userId);
         project.setName(projectRequest.name());
         project = projectRepository.save(project);
         return projectMapper.toProjectResponse(project);
     }
-
+    @PreAuthorize("@security.canDeleteProject(#projectId)")   // Spring Expression Language(SpEL)
     @Override
-    public void softDelete(Long id) {
+    public void softDelete(Long projectId) {
         Long userId = authUtil.getCurrentUserId();
-        Project project = getAccessibleProjectById(id,userId);
+        Project project = getAccessibleProjectById(projectId,userId);
         project.setDeletedAt(Instant.now());
         projectRepository.save(project);
     }

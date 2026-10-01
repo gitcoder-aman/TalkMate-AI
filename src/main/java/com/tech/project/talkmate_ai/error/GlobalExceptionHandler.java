@@ -1,12 +1,17 @@
 package com.tech.project.talkmate_ai.error;
 
+import io.jsonwebtoken.JwtException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.nio.file.AccessDeniedException;
 import java.util.List;
 
 @RestControllerAdvice
@@ -33,6 +38,37 @@ public class GlobalExceptionHandler {
                 .map(error -> new ApiFieldError(error.getField(), error.getDefaultMessage())).toList();
 
         ApiError apiError = new ApiError(HttpStatus.BAD_REQUEST,"Input Validation failed",errors);
+        log.error(apiError.toString(),ex);
+        return ResponseEntity.status(apiError.httpStatus()).body(apiError);
+    }
+    @ExceptionHandler(UsernameNotFoundException.class)
+    public ResponseEntity<ApiError>handleUsernameNotFoundException(UsernameNotFoundException ex){
+
+        ApiError apiError = new ApiError(HttpStatus.NOT_FOUND,"username not found with username "+ex.getMessage());
+        log.error(apiError.toString(),ex);
+        return ResponseEntity.status(apiError.httpStatus()).body(apiError);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ApiError>handleAuthenticationException(AuthenticationException ex){
+
+        ApiError apiError = new ApiError(HttpStatus.UNAUTHORIZED,"Authentication failed: "+ex.getMessage());
+        log.error(apiError.toString(),ex);
+        return ResponseEntity.status(apiError.httpStatus()).body(apiError);
+    }
+
+    @ExceptionHandler(JwtException.class)
+    public ResponseEntity<ApiError>handleJWTException(JwtException ex){
+
+        ApiError apiError = new ApiError(HttpStatus.UNAUTHORIZED,"Invalid JWT token : "+ex.getMessage());
+        log.error(apiError.toString(),ex);
+        return ResponseEntity.status(apiError.httpStatus()).body(apiError);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiError>handleAccessDeniedException(JwtException ex){
+
+        ApiError apiError = new ApiError(HttpStatus.FORBIDDEN,"Access Denied Insufficient Permissions: "+ex.getMessage());
         log.error(apiError.toString(),ex);
         return ResponseEntity.status(apiError.httpStatus()).body(apiError);
     }

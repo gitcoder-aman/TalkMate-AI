@@ -21,8 +21,6 @@ public class Subscription {
 
     SubscriptionStatus subscriptionStatus;
 
-    String stripeCustomerId;
-
     String stripeSubscriptionId;
 
     Instant currentPeriodStart;

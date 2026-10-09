@@ -4,8 +4,20 @@ import com.tech.project.talkmate_ai.dto.subscription.CheckOutRequest;
 import com.tech.project.talkmate_ai.dto.subscription.CheckOutResponse;
 import com.tech.project.talkmate_ai.dto.subscription.PortalResponse;
 import com.tech.project.talkmate_ai.dto.subscription.SubscriptionResponse;
+import com.tech.project.talkmate_ai.enums.SubscriptionStatus;
+
+import java.time.Instant;
 
 public interface SubscriptionService {
-    SubscriptionResponse getCurrentSubscription(Long userId);
+    SubscriptionResponse getCurrentSubscription();
 
+    void activateSubscription(Long userId, Long planId, String subscriptionId, String customerId);
+
+    void updateSubscription(String subscriptionId, SubscriptionStatus status, Instant periodStart, Instant periodEnd, Boolean cancelAtPeriodEnd, Long planId);
+
+    void cancelSubscription(String id);
+
+    void renewSubscriptionPeriod(String subId, Instant periodStart, Instant periodEnd);
+
+    void markSubscriptionPastDue(String subId);
 }

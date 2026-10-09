@@ -32,7 +32,7 @@ public class BillingController {
     private final SubscriptionService subscriptionService;
     private final PaymentProcessor paymentProcessor;
 
-    @Value("${stripe.webhook.secret")
+    @Value("${stripe.webhook.secret}")
     private String webhookSecret;
 
     @GetMapping("/api/plans")
@@ -42,8 +42,7 @@ public class BillingController {
 
     @GetMapping("/api/me/subscription")
     public ResponseEntity<SubscriptionResponse>getMySubscription(){
-        Long userId = 1L;
-        return ResponseEntity.ok(subscriptionService.getCurrentSubscription(userId));
+        return ResponseEntity.ok(subscriptionService.getCurrentSubscription());
     }
     @PostMapping("/api/payments/checkout")
     public ResponseEntity<CheckOutResponse>createCheckOutResponse(@RequestBody CheckOutRequest checkOutRequest){
@@ -51,8 +50,7 @@ public class BillingController {
     }
     @PostMapping("/api/payment/portal")
     public ResponseEntity<PortalResponse>openCustomerPortal(){
-        Long userId = 1L;
-        return ResponseEntity.ok(paymentProcessor.openCustomerPortal(userId));
+        return ResponseEntity.ok(paymentProcessor.openCustomerPortal());
     }
 
     @PostMapping("/webhooks/payment")
@@ -62,12 +60,12 @@ public class BillingController {
     ){
         try {
             Event event = Webhook.constructEvent(payload,sigHeader,webhookSecret);
-            log.info("event {}", event.getType());
+            log.info("event1 {}", event.getType());
 
-            if (!"checkout.session.completed".equals(event.getType())) {
-                log.warn("Unhandled event type: {}", event.getType());
-                return ResponseEntity.ok().build();
-            }
+//            if (!"checkout.session.completed".equals(event.getType())) {
+//                log.warn("Unhandled event type: {}", event.getType());
+//                return ResponseEntity.ok().build();
+//            }
 
             //  Step 1: Deserialize safely
             EventDataObjectDeserializer deserializer = event.getDataObjectDeserializer();
@@ -96,7 +94,6 @@ public class BillingController {
             if (stripeObject instanceof Session session) {
                 metadata = session.getMetadata();
             }
-
             //pass to your processor
             paymentProcessor.handleWebhookEvent(event.getType(),stripeObject,metadata);
             return ResponseEntity.ok().build();

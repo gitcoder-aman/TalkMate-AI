@@ -11,6 +11,7 @@ import com.tech.project.talkmate_ai.dto.subscription.PortalResponse;
 import com.tech.project.talkmate_ai.entity.Plan;
 import com.tech.project.talkmate_ai.entity.User;
 import com.tech.project.talkmate_ai.enums.SubscriptionStatus;
+import com.tech.project.talkmate_ai.error.BadRequestException;
 import com.tech.project.talkmate_ai.error.ResourceNotFoundException;
 import com.tech.project.talkmate_ai.repository.PlanRepository;
 import com.tech.project.talkmate_ai.repository.UserRepository;
@@ -87,7 +88,29 @@ public class StripePaymentProcessor implements PaymentProcessor {
 
     @Override
     public PortalResponse openCustomerPortal() {
-        return null;
+        Long userId = authUtil.getCurrentUserId();
+        User user = getUser(userId);
+
+        String stripeCustomerId = user.getStripeCustomerId();
+
+        if(stripeCustomerId == null || stripeCustomerId.isEmpty()){
+            throw new BadRequestException("User does not have a Stripe Customer Id, User Id: "+userId);
+        }
+        try {
+            var portalSession = com.stripe.model.billingportal.Session.create(
+                    com.stripe.param.billingportal.SessionCreateParams.builder()
+                            .setCustomer(stripeCustomerId)
+                            .setReturnUrl(frontendUrl)
+                            .build()
+            );
+            return new PortalResponse(
+                    portalSession.getUrl()
+            );
+        } catch (StripeException e) {
+            throw new RuntimeException(e);
+        }
+
+
     }
 
     @Override
@@ -120,7 +143,7 @@ public class StripePaymentProcessor implements PaymentProcessor {
 
         try {
             Subscription subscription = Subscription.retrieve(subId);  // Sdk calling to stripe server
-            var item = subscription.getItems().getData().get(0);
+            var item = subscription.getItems().getData().getFirst();
             Instant periodStart = toInstant(item.getCurrentPeriodStart());
             Instant periodEnd = toInstant(item.getCurrentPeriodEnd());
 
@@ -152,12 +175,13 @@ public class StripePaymentProcessor implements PaymentProcessor {
             log.error("subscription object was null in inside handleCustomerSubscriptionUpdated");
             return;
         }
+        log.info("subscription status:{}",subscription.getStatus());
         SubscriptionStatus status = mapStripeStatusToEnum(subscription.getStatus());
         if(status == null){
             log.warn("Unknown status:{} for subscription : {}", subscription.getStatus(),subscription.getId());
             return;
         }
-        SubscriptionItem item = subscription.getItems().getData().get(0);
+        SubscriptionItem item = subscription.getItems().getData().getFirst();
         Instant periodStart = toInstant(item.getCurrentPeriodStart());
         Instant periodEnd = toInstant(item.getCurrentPeriodEnd());
 

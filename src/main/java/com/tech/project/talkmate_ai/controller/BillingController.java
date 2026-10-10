@@ -44,7 +44,7 @@ public class BillingController {
     public ResponseEntity<SubscriptionResponse>getMySubscription(){
         return ResponseEntity.ok(subscriptionService.getCurrentSubscription());
     }
-    @PostMapping("/api/payments/checkout")
+    @PostMapping("/api/payment/checkout")
     public ResponseEntity<CheckOutResponse>createCheckOutResponse(@RequestBody CheckOutRequest checkOutRequest){
         return ResponseEntity.ok(paymentProcessor.createCheckoutSessionUrl(checkOutRequest));
     }
@@ -61,11 +61,6 @@ public class BillingController {
         try {
             Event event = Webhook.constructEvent(payload,sigHeader,webhookSecret);
             log.info("event1 {}", event.getType());
-
-//            if (!"checkout.session.completed".equals(event.getType())) {
-//                log.warn("Unhandled event type: {}", event.getType());
-//                return ResponseEntity.ok().build();
-//            }
 
             //  Step 1: Deserialize safely
             EventDataObjectDeserializer deserializer = event.getDataObjectDeserializer();

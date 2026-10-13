@@ -8,6 +8,7 @@ import com.tech.project.talkmate_ai.enums.SubscriptionStatus;
 import com.tech.project.talkmate_ai.error.ResourceNotFoundException;
 import com.tech.project.talkmate_ai.mapper.SubscriptionMapper;
 import com.tech.project.talkmate_ai.repository.PlanRepository;
+import com.tech.project.talkmate_ai.repository.ProjectMemberRepository;
 import com.tech.project.talkmate_ai.repository.SubscriptionRepository;
 import com.tech.project.talkmate_ai.repository.UserRepository;
 import com.tech.project.talkmate_ai.security.AuthUtil;
@@ -30,6 +31,9 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     private final SubscriptionMapper subscriptionMapper;
     private final UserRepository userRepository;
     private final PlanRepository planRepository;
+    private final ProjectMemberRepository projectMemberRepository;
+    private final Integer FREE_TIER_PROJECT_ALLOWED = 1;
+
 
 
     @Override
@@ -132,6 +136,19 @@ public class SubscriptionServiceImpl implements SubscriptionService {
         subscriptionRepository.save(subscription);
 
         //Notify user via email
+    }
+
+    //it control how many project create by user according to subscription plan
+
+    @Override
+    public boolean canCreateNewProject() {
+        Long userId = authUtil.getCurrentUserId();
+        SubscriptionResponse currentSubscription = getCurrentSubscription();
+        int countOfOwnedProject = projectMemberRepository.countProjectOwnedByUser(userId);
+        if(currentSubscription.plan() == null){
+            return countOfOwnedProject < FREE_TIER_PROJECT_ALLOWED;
+        }
+        return countOfOwnedProject < currentSubscription.plan().maxProjects();
     }
 
     private User getUser(Long userId){

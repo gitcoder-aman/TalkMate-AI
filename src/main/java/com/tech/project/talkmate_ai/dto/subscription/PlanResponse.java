@@ -4,7 +4,7 @@ public record PlanResponse(
         Long id,
         String name,
 
-        String maxProjects,
+        Long maxProjects,
 
         Integer maxTokensPerDay,
 

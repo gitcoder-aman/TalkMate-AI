@@ -8,6 +8,7 @@ import com.tech.project.talkmate_ai.entity.ProjectMember;
 import com.tech.project.talkmate_ai.entity.ProjectMemberId;
 import com.tech.project.talkmate_ai.entity.User;
 import com.tech.project.talkmate_ai.enums.ProjectRole;
+import com.tech.project.talkmate_ai.error.BadRequestException;
 import com.tech.project.talkmate_ai.error.ResourceNotFoundException;
 import com.tech.project.talkmate_ai.mapper.ProjectMapper;
 import com.tech.project.talkmate_ai.repository.ProjectMemberRepository;
@@ -16,6 +17,7 @@ import com.tech.project.talkmate_ai.repository.UserRepository;
 import com.tech.project.talkmate_ai.security.AuthUtil;
 import com.tech.project.talkmate_ai.service.ProjectService;
 
+import com.tech.project.talkmate_ai.service.SubscriptionService;
 import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +41,7 @@ public class ProjectServiceImpl implements ProjectService {
     ProjectMapper projectMapper;
     ProjectMemberRepository projectMemberRepository;
     AuthUtil authUtil;
+    SubscriptionService subscriptionService;
 
     @Override
     public List<ProjectSummaryResponse> getUserProjects() {
@@ -59,9 +62,15 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     public ProjectResponse createProject(ProjectRequest projectRequest) {
+
+        //it control how many project create by user according to subscription plan
+        if(subscriptionService.canCreateNewProject()){
+            throw new BadRequestException("User can not create a new project with current plan, Upgrade Plan now.");
+        }
         Long userId = authUtil.getCurrentUserId();
 //        User owner = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User", userId.toString()));
         User owner = userRepository.getReferenceById(userId);  //User proxy/reference
+
         Project project = Project.builder()
                 .name(projectRequest.name())
                 .isPublic(false)

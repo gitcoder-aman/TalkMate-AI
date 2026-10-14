@@ -1,29 +1,43 @@
 package com.tech.project.talkmate_ai.entity;
 
 import com.tech.project.talkmate_ai.enums.MessageRole;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.Setter;
+import jakarta.persistence.*;
+import lombok.*;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Getter
 @Setter
+@Entity
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Table(name = "chat_messages")
 public class ChatMessage {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long id;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumns({
+            @JoinColumn(name = "project_id", referencedColumnName = "project_id", nullable = false),
+            @JoinColumn(name = "user_id", referencedColumnName = "user_id", nullable = false)
+    })
     ChatSession chatSession;
 
+    @JoinColumn(columnDefinition = "text",nullable = false)
     String content;
 
-    MessageRole messageRole;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    MessageRole role; //USER,ASSISTANT
 
-    String toolCalls;  //JSON array of tool called
+    Integer tokensUsed = 0;
 
-    Integer tokensUsed;
-
+    @CreationTimestamp
     Instant createdAt;
 }

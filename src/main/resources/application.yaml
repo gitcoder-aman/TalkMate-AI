@@ -21,6 +21,16 @@ spring:
     init:
       mode: never
 
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      base-url: https://openrouter.ai/api
+      chat:
+        options:
+          model: inception/mercury-decide:free
+          temperature: 0.0
+
+
 server:
   port: 8080
 

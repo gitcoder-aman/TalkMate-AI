@@ -44,3 +44,8 @@ stripe:
     secret: ${WEBHOOK_SECRET_KEY}
 
 client.url: http://localhost:8080
+
+logging:
+  level:
+    org.springframework.ai:
+      chat.client: DEBUG

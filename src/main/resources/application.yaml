@@ -3,9 +3,9 @@ spring:
     name: talkmate-ai
 
   datasource:
-    url: jdbc:postgresql://localhost:5433/talkmate_ai
-    username: postgres
-    password: 3092
+    url: jdbc:postgresql://localhost:9010/pgvector-test
+    username: user
+    password: password
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -58,3 +58,9 @@ logging:
   level:
     org.springframework.ai:
       chat.client: DEBUG
+
+minio:
+  url: http://localhost:9001
+  access-key: ${MIN_IO_ACCESS_KEY}
+  secret-key: ${MIN_IO_SECRET_KEY}
+  project-bucket: projects

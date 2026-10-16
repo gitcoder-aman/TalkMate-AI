@@ -21,14 +21,23 @@ spring:
     init:
       mode: never
 
+#  ai:
+#    openai:
+#      api-key: ${OPEN_ROUTER_API_KEY}
+#      base-url: https://openrouter.ai/api/v1
+#      chat:
+#        options:
+#          model: nvidia/nemotron-3.5-lightning:free
+#          temperature: 0.0
+
   ai:
-    openai:
-      api-key: ${OPENAI_API_KEY}
-      base-url: https://openrouter.ai/api
-      chat:
-        options:
-          model: inception/mercury-decide:free
-          temperature: 0.0
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY}
+        chat:
+          options:
+            model: gemini-3.8-flash
+            temperature: 0.0
 
 
 server:

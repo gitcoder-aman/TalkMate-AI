@@ -64,7 +64,7 @@ public class ProjectServiceImpl implements ProjectService {
     public ProjectResponse createProject(ProjectRequest projectRequest) {
 
         //it control how many project create by user according to subscription plan
-        if(subscriptionService.canCreateNewProject()){
+        if(!subscriptionService.canCreateNewProject()){
             throw new BadRequestException("User can not create a new project with current plan, Upgrade Plan now.");
         }
         Long userId = authUtil.getCurrentUserId();

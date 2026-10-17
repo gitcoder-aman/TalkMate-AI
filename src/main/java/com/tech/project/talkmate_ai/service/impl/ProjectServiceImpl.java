@@ -17,6 +17,7 @@ import com.tech.project.talkmate_ai.repository.UserRepository;
 import com.tech.project.talkmate_ai.security.AuthUtil;
 import com.tech.project.talkmate_ai.service.ProjectService;
 
+import com.tech.project.talkmate_ai.service.ProjectTemplateService;
 import com.tech.project.talkmate_ai.service.SubscriptionService;
 import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
@@ -42,6 +43,7 @@ public class ProjectServiceImpl implements ProjectService {
     ProjectMemberRepository projectMemberRepository;
     AuthUtil authUtil;
     SubscriptionService subscriptionService;
+    ProjectTemplateService projectTemplateService;
 
     @Override
     public List<ProjectSummaryResponse> getUserProjects() {
@@ -88,6 +90,8 @@ public class ProjectServiceImpl implements ProjectService {
                 .build();
 
         projectMemberRepository.save(projectMember);
+
+        projectTemplateService.initializeProjectFromTemplate(project.getId());
 
         return projectMapper.toProjectResponse(project);
     }

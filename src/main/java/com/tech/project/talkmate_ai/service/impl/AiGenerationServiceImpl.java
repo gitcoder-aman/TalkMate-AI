@@ -2,6 +2,7 @@ package com.tech.project.talkmate_ai.service.impl;
 
 import com.tech.project.talkmate_ai.entity.ProjectFile;
 import com.tech.project.talkmate_ai.llm.PromptUtils;
+import com.tech.project.talkmate_ai.llm.advisors.FileTreeContextAdvisor;
 import com.tech.project.talkmate_ai.security.AuthUtil;
 import com.tech.project.talkmate_ai.service.AiGenerationService;
 import com.tech.project.talkmate_ai.service.ProjectFileService;
@@ -28,9 +29,10 @@ public class AiGenerationServiceImpl implements AiGenerationService {
     private final ChatClient chatClient;
     private final AuthUtil authUtil;
     private final ProjectFileService projectFileService;
+    private final FileTreeContextAdvisor fileTreeContextAdvisor;
+
 
     private static final Pattern FILE_TAG_PATTERN = Pattern.compile("<file path=\"([^\"]+)\">(.*?)</file>", Pattern.DOTALL);
-    private final PathMappedEndpoints pathMappedEndpoints;
 
     @Override
     @PreAuthorize("@security.canEditProject(#projectId)")
@@ -52,6 +54,7 @@ public class AiGenerationServiceImpl implements AiGenerationService {
                 .advisors(
                         advisorSpec -> {
                             advisorSpec.params(advisorParams);
+                            advisorSpec.advisors(fileTreeContextAdvisor);
                         }
                 ).stream()
                 .chatResponse()

@@ -14,7 +14,6 @@ import io.minio.PutObjectArgs;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.actuate.endpoint.web.PathMappedEndpoints;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayInputStream;
@@ -38,7 +37,7 @@ public class ProjectFileServiceImpl implements ProjectFileService {
     private String projectBucket;
 
     @Override
-    public List<FileNode> getFileTree(Long projectId, Long userId) {
+    public List<FileNode> getFileTree(Long projectId) {
 
         List<ProjectFile> projectFileList = projectFileRepository.findByProjectId(projectId);
         return projectFileMapper.toListOfFileNode(projectFileList);
@@ -84,6 +83,7 @@ public class ProjectFileServiceImpl implements ProjectFileService {
             projectFileRepository.save(file);
             log.info("Saved file:{}",objectKey);
         } catch (Exception e) {
+            log.error("Failed to save file:{}/{}",projectId,cleanPath,e);
             throw new RuntimeException("File save failed.",e);
         }
 

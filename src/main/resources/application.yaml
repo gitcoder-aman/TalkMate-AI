@@ -14,7 +14,7 @@ spring:
     show-sql: true
     properties:
       hibernate:
-        format_sql: true
+        format_sql: false
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
   sql:
@@ -60,7 +60,7 @@ logging:
       chat.client: DEBUG
 
 minio:
-  url: http://localhost:9001
+  url: http://localhost:9000
   access-key: ${MIN_IO_ACCESS_KEY}
   secret-key: ${MIN_IO_SECRET_KEY}
   project-bucket: projects

@@ -3,6 +3,7 @@ package com.tech.project.talkmate_ai.service.impl;
 import com.tech.project.talkmate_ai.entity.ProjectFile;
 import com.tech.project.talkmate_ai.llm.PromptUtils;
 import com.tech.project.talkmate_ai.llm.advisors.FileTreeContextAdvisor;
+import com.tech.project.talkmate_ai.llm.tools.CodeGenerationTools;
 import com.tech.project.talkmate_ai.security.AuthUtil;
 import com.tech.project.talkmate_ai.service.AiGenerationService;
 import com.tech.project.talkmate_ai.service.ProjectFileService;
@@ -48,9 +49,12 @@ public class AiGenerationServiceImpl implements AiGenerationService {
 
         StringBuilder fullResponseBuffer = new StringBuilder();
 
+        CodeGenerationTools codeGenerationTools = new CodeGenerationTools(projectFileService,projectId);
+
         return chatClient.prompt()
                 .system(PromptUtils.CODE_GENERATION_SYSTEM_PROMPT)
                 .user(userMessage)
+                .tools(codeGenerationTools)
                 .advisors(
                         advisorSpec -> {
                             advisorSpec.params(advisorParams);

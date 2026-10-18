@@ -36,54 +36,6 @@ public class FileTreeContextAdvisor implements StreamAdvisor {
         return streamAdvisorChain.nextStream(augmentedChatClientRequest);
     }
 
-    //system prompt + file_tree + user prompt
-//    private ChatClientRequest augmentRequestWithFileTree(ChatClientRequest chatClientRequest,Long projectId){
-//
-//        List<Message> incomingMessages = chatClientRequest.prompt().getInstructions();
-//        Message systemMessage = incomingMessages.stream()
-//                .filter(m -> m.getMessageType() == MessageType.SYSTEM)
-//                .findFirst()
-//                .orElse(null);
-//
-//        List<Message> userMessages = incomingMessages.stream()
-//                .filter(m-> m.getMessageType() != MessageType.SYSTEM)
-//                .toList();
-//
-//
-//        List<Message>allMessages = new ArrayList<>();
-//
-//        List<FileNode> fileTree = projectFileService.getFileTree(projectId);
-//        String fileTreeContext = "\n\n ---- FILE_TREE---- \n"+fileTree.toString();
-//        allMessages.add(new SystemMessage(fileTreeContext));
-//
-//        // Merge original system prompt and file tree into one message
-//        if (systemMessage != null) {
-//            String originalSystemPrompt =
-//                    systemMessage.getText();
-//
-//            allMessages.add(
-//                    new SystemMessage(
-//                            originalSystemPrompt + fileTreeContext
-//                    )
-//            );
-//        } else {
-//            allMessages.add(new SystemMessage(fileTreeContext));
-//        }
-//
-////        //Add Original system message
-////        if(systemMessage != null){
-////            allMessages.add(systemMessage);
-////        }
-//
-//
-//
-//        allMessages.addAll(userMessages);
-//        return chatClientRequest
-//                .mutate()
-//                .prompt(new Prompt(allMessages,chatClientRequest.prompt().getOptions()))
-//                .build();
-//    }
-
     private ChatClientRequest augmentRequestWithFileTree(
             ChatClientRequest chatClientRequest,
             Long projectId) {

@@ -7,6 +7,7 @@ import lombok.experimental.FieldDefaults;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
+import java.util.List;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Getter
@@ -29,12 +30,16 @@ public class ChatMessage {
     })
     ChatSession chatSession;
 
-    @JoinColumn(columnDefinition = "text",nullable = false)
-    String content;
+    @JoinColumn(columnDefinition = "text", nullable = false)
+    String content;  //NULL unless USER role
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     MessageRole role; //USER,ASSISTANT
+
+    @OneToMany(mappedBy = "chatMessage", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OrderBy("sequenceOrder ASC")
+    List<ChatEvent> events; //empty unless ASSISTANT role
 
     Integer tokensUsed = 0;
 

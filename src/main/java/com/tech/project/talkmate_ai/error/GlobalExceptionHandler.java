@@ -11,7 +11,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.nio.file.AccessDeniedException;
+import org.springframework.security.access.AccessDeniedException;
 import java.util.List;
 
 @RestControllerAdvice
@@ -66,10 +66,17 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ApiError>handleAccessDeniedException(JwtException ex){
+    public ResponseEntity<ApiError>handleAccessDeniedException(AccessDeniedException ex){
 
         ApiError apiError = new ApiError(HttpStatus.FORBIDDEN,"Access Denied Insufficient Permissions: "+ex.getMessage());
         log.error(apiError.toString(),ex);
         return ResponseEntity.status(apiError.httpStatus()).body(apiError);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiError>handleGenericException(Exception ex){
+        log.error("Unhandled exception: ", ex);
+        ApiError apiError = new ApiError(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(apiError);
     }
 }

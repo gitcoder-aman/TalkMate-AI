@@ -17,12 +17,14 @@ import com.tech.project.talkmate_ai.repository.UserRepository;
 import com.tech.project.talkmate_ai.security.AuthUtil;
 import com.tech.project.talkmate_ai.service.ProjectService;
 
+import com.tech.project.talkmate_ai.service.ProjectRagService;
 import com.tech.project.talkmate_ai.service.ProjectTemplateService;
 import com.tech.project.talkmate_ai.service.SubscriptionService;
 import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -31,6 +33,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(makeFinal = true, level = AccessLevel.PRIVATE)
@@ -44,6 +47,7 @@ public class ProjectServiceImpl implements ProjectService {
     AuthUtil authUtil;
     SubscriptionService subscriptionService;
     ProjectTemplateService projectTemplateService;
+    ProjectRagService projectRagService;
 
     @Override
     public List<ProjectSummaryResponse> getUserProjects() {
@@ -109,9 +113,15 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public void softDelete(Long projectId) {
         Long userId = authUtil.getCurrentUserId();
-        Project project = getAccessibleProjectById(projectId,userId);
+        Project project = getAccessibleProjectById(projectId, userId);
         project.setDeletedAt(Instant.now());
         projectRepository.save(project);
+
+        try {
+            projectRagService.deleteProject(projectId);
+        } catch (Exception e) {
+            log.warn("Failed to delete vector embeddings for project {}: {}", projectId, e.getMessage());
+        }
     }
 
     public Project getAccessibleProjectById(Long projectId, Long userId) {

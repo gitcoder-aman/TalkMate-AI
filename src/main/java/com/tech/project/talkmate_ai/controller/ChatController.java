@@ -28,7 +28,7 @@ public class ChatController {
                         .build());
     }
 
-    @GetMapping("/projects/{projectId}")
+    @GetMapping({"/projects/{projectId}", "/api/chat/projects/{projectId}"})
     public ResponseEntity<List<ChatResponse>>getChatHistory(@PathVariable Long projectId){
         return ResponseEntity.ok(chatService.getProjectChatHistory(projectId));
     }

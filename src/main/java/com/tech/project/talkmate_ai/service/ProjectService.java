@@ -9,11 +9,11 @@ import java.util.List;
 public interface ProjectService {
     List<ProjectSummaryResponse> getUserProjects();
 
-    ProjectResponse getUserProjectById(Long id);
+    ProjectResponse getUserProjectById(Long projectId);
 
     ProjectResponse createProject(ProjectRequest projectRequest);
 
-    ProjectResponse updateProject(Long id, ProjectRequest projectRequest);
+    ProjectResponse updateProject(Long projectId, ProjectRequest projectRequest);
 
-    void softDelete(Long id);
+    void softDelete(Long projectId);
 }

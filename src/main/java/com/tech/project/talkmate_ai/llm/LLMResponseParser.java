@@ -74,6 +74,36 @@ public class LLMResponseParser {
             events.add(builder.build());
         }
 
+        // Also support tool_call function=write_file format if model outputs function syntax
+        Pattern toolWritePattern = Pattern.compile(
+                "<function=write_files?>[\\s\\S]*?<parameter=path>\\s*([^<]+?)\\s*</parameter>[\\s\\S]*?<parameter=content>\\s*([\\s\\S]*?)\\s*</parameter>",
+                Pattern.CASE_INSENSITIVE
+        );
+        Matcher toolMatcher = toolWritePattern.matcher(fullResponse);
+        while (toolMatcher.find()) {
+            String path = toolMatcher.group(1).trim();
+            String fileContent = toolMatcher.group(2).trim();
+            boolean alreadyParsed = events.stream().anyMatch(e -> path.equals(e.getFilePath()));
+            if (!alreadyParsed) {
+                events.add(ChatEvent.builder()
+                        .chatMessage(parentMessage)
+                        .type(ChatEventType.FILE_EDIT)
+                        .filePath(path)
+                        .content(fileContent)
+                        .sequenceOrder(orderCounter++)
+                        .build());
+            }
+        }
+
+        if (events.isEmpty() && !fullResponse.isBlank()) {
+            events.add(ChatEvent.builder()
+                    .chatMessage(parentMessage)
+                    .type(ChatEventType.MESSAGE)
+                    .content(fullResponse.trim())
+                    .sequenceOrder(orderCounter++)
+                    .build());
+        }
+
         return events;
     }
 

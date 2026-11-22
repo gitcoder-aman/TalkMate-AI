@@ -11,6 +11,6 @@ public interface ProjectMapper {
 
     ProjectResponse toProjectResponse(Project project);
 
-    @Mapping(source = "name",target = "projectName")
+    @Mapping(source = "name", target = "projectName")
     ProjectSummaryResponse toProjectSummaryResponse(Project project);
 }

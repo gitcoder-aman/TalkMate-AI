@@ -37,6 +37,18 @@ public class ProjectTemplateServiceImpl implements ProjectTemplateService {
 
 
         try {
+            boolean targetExists = minioClient.bucketExists(BucketExistsArgs.builder().bucket(TARGET_BUCKET).build());
+            if (!targetExists) {
+                minioClient.makeBucket(MakeBucketArgs.builder().bucket(TARGET_BUCKET).build());
+            }
+
+            boolean templateExists = minioClient.bucketExists(BucketExistsArgs.builder().bucket(TEMPLATE_BUCKET).build());
+            if (!templateExists) {
+                minioClient.makeBucket(MakeBucketArgs.builder().bucket(TEMPLATE_BUCKET).build());
+                log.warn("Template bucket {} was missing and has been created. Skipping template copying.", TEMPLATE_BUCKET);
+                return;
+            }
+
             //list of all bucket objects
             Iterable<Result<Item>> results = minioClient.listObjects(
                     ListObjectsArgs.builder()
@@ -52,6 +64,7 @@ public class ProjectTemplateServiceImpl implements ProjectTemplateService {
                 Item item = result.get();
                 String sourceKey = item.objectName();
                 String cleanPath = sourceKey.replaceFirst(TEMPLATE_NAME+"/","");
+                if (cleanPath.isEmpty()) continue;
                 String destKey = projectId + "/" + cleanPath;
 
                 minioClient.copyObject(
@@ -75,8 +88,11 @@ public class ProjectTemplateServiceImpl implements ProjectTemplateService {
                         .build();
                 filesToSave.add(pf);
             }
-            projectFileRepository.saveAll(filesToSave);
+            if (!filesToSave.isEmpty()) {
+                projectFileRepository.saveAll(filesToSave);
+            }
         } catch (Exception e) {
+            log.error("Failed to initialize project template for project {}", projectId, e);
             throw new RuntimeException(e);
         }
     }

@@ -30,7 +30,7 @@ public class ChatMessage {
     })
     ChatSession chatSession;
 
-    @JoinColumn(columnDefinition = "text", nullable = false)
+    @Column(columnDefinition = "text")
     String content;  //NULL unless USER role
 
     @Enumerated(EnumType.STRING)

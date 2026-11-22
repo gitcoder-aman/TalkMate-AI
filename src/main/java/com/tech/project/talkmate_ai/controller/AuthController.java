@@ -18,6 +18,7 @@ public class AuthController {
 
     AuthService authService;
     UserService userService;
+    com.tech.project.talkmate_ai.security.AuthUtil authUtil;
 
     @PostMapping("/signup")
     public ResponseEntity<AuthResponse> signup(@RequestBody @Valid SignupRequest request){
@@ -31,7 +32,7 @@ public class AuthController {
 
     @GetMapping("/me")
     public ResponseEntity<UserProfileResponse> getProfile(){
-        Long id = 1L;
+        Long id = authUtil.getCurrentUserId();
         return ResponseEntity.ok(userService.getProfile(id));
     }
 

@@ -32,12 +32,19 @@ public class CodeGenerationTools {
         for(String path : paths){
             String cleanPath = path.startsWith("/") ? path.substring(1) : path;
             log.info("Requested file:{}",cleanPath);
-            String content = projectFileService.getFileContent(projectId,cleanPath).content();
-
-            result.add(String.format(
-                    "--- START OF FILE: %s ---\n%s\n --- END OF FILE ---",
-                    cleanPath,content
-            ));
+            try {
+                String content = projectFileService.getFileContent(projectId,cleanPath).content();
+                result.add(String.format(
+                        "--- START OF FILE: %s ---\n%s\n --- END OF FILE ---",
+                        cleanPath,content
+                ));
+            } catch (Exception e) {
+                log.warn("File {} not found in project {}: {}", cleanPath, projectId, e.getMessage());
+                result.add(String.format(
+                        "--- FILE NOT FOUND: %s ---",
+                        cleanPath
+                ));
+            }
         }
         return result;
     }

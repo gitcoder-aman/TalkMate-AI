@@ -2,7 +2,9 @@ package com.tech.project.talkmate_ai.service.impl;
 
 import com.tech.project.talkmate_ai.dto.auth.UserProfileResponse;
 import com.tech.project.talkmate_ai.dto.subscription.UsageTodayResponse;
+import com.tech.project.talkmate_ai.entity.User;
 import com.tech.project.talkmate_ai.error.ResourceNotFoundException;
+import com.tech.project.talkmate_ai.mapper.UserMapper;
 import com.tech.project.talkmate_ai.repository.UserRepository;
 import com.tech.project.talkmate_ai.service.UserService;
 import lombok.AccessLevel;
@@ -19,10 +21,12 @@ import org.springframework.stereotype.Service;
 public class UserServiceImpl implements UserService, UserDetailsService {
 
     UserRepository userRepository;
+    UserMapper userMapper;
 
     @Override
     public UserProfileResponse getProfile(Long id) {
-        return null;
+        User user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User", id.toString()));
+        return userMapper.toUserProfileResponse(user);
     }
 
     @Override

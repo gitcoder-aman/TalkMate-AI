@@ -29,11 +29,8 @@ public class ChatServiceImpl implements ChatService {
     public List<ChatResponse> getProjectChatHistory(Long projectId) {
 
         Long userId = authUtil.getCurrentUserId();
-        ChatSession chatSession = chatSessionRepository.getReferenceById(
-                new ChatSessionId(projectId,userId)
-        );
-        List<ChatMessage> chatMessageList = chatMessageRepository.findByChatSession(chatSession);
-
-        return chatMapper.fromListOfChatMessage(chatMessageList);
+        return chatSessionRepository.findById(new ChatSessionId(projectId, userId))
+                .map(chatSession -> chatMapper.fromListOfChatMessage(chatMessageRepository.findByChatSession(chatSession)))
+                .orElse(List.of());
     }
 }

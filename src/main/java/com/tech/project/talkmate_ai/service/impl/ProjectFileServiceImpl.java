@@ -2,6 +2,7 @@ package com.tech.project.talkmate_ai.service.impl;
 
 import com.tech.project.talkmate_ai.dto.project.FileContentResponse;
 import com.tech.project.talkmate_ai.dto.project.FileNode;
+import com.tech.project.talkmate_ai.dto.project.FileTreeResponse;
 import com.tech.project.talkmate_ai.entity.Project;
 import com.tech.project.talkmate_ai.entity.ProjectFile;
 import com.tech.project.talkmate_ai.error.ResourceNotFoundException;
@@ -33,32 +34,35 @@ public class ProjectFileServiceImpl implements ProjectFileService {
     private final ProjectFileRepository projectFileRepository;
     private final MinioClient minioClient;
     private final ProjectFileMapper projectFileMapper;
+    private final com.tech.project.talkmate_ai.service.ProjectRagService projectRagService;
 
     @Value("${minio.project-bucket}")
     private String projectBucket;
     private static final String BUCKET_NAME = "projects";
 
     @Override
-    public List<FileNode> getFileTree(Long projectId) {
+    public FileTreeResponse getFileTree(Long projectId) {
 
         List<ProjectFile> projectFileList = projectFileRepository.findByProjectId(projectId);
-        return projectFileMapper.toListOfFileNode(projectFileList);
+        List<FileNode> listOfFileNode = projectFileMapper.toListOfFileNode(projectFileList);
+        return new FileTreeResponse(listOfFileNode);
     }
 
     @Override
     public FileContentResponse getFileContent(Long projectId, String path) {
-        String objectName = projectId + "/" + path;
+        String cleanPath = path.startsWith("/") ? path.substring(1) : path;
+        String objectName = projectId + "/" + cleanPath;
         try(
                 InputStream is = minioClient.getObject(
                         GetObjectArgs.builder()
-                                .bucket(BUCKET_NAME)
+                                .bucket(projectBucket)
                                 .object(objectName)
                                 .build())){
             String content = new String(is.readAllBytes(),StandardCharsets.UTF_8);
-            return new FileContentResponse(path,content);
+            return new FileContentResponse(cleanPath,content);
 
         }catch (Exception e){
-            log.error("Failed to read file :{}/{}",projectId,path,e);
+            log.error("Failed to read file :{}/{}",projectId,cleanPath,e);
             throw new RuntimeException("Failed to read file content",e);
         }
     }
@@ -97,6 +101,13 @@ public class ProjectFileServiceImpl implements ProjectFileService {
             file.setUpdatedAt(Instant.now());
             projectFileRepository.save(file);
             log.info("Saved file:{}",objectKey);
+
+            // Index in vector store for RAG
+            try {
+                projectRagService.indexFile(projectId, cleanPath, fileContent);
+            } catch (Exception re) {
+                log.warn("Non-critical: RAG indexing failed for {}: {}", cleanPath, re.getMessage());
+            }
         } catch (Exception e) {
             log.error("Failed to save file:{}/{}",projectId,cleanPath,e);
             throw new RuntimeException("File save failed.",e);
